@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holešovický Pub – Praha 7, Holešovice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C96A;
+  --gold-dark: #8B6914;
+  --dark: #0D0B07;
+  --dark2: #161209;
+  --dark3: #1F1810;
+  --amber: #8B3A0F;
+  --cream: #F2E8D5;
+  --cream2: #E8D9B8;
+  --red: #8B1A1A;
+  --text-light: #C8BAA0;
+  --border: rgba(201,168,76,0.25);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--dark);
+  color: var(--cream);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ===== LOADER ===== */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--dark);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+
+.loader-mug {
+  width: 80px; height: 80px;
+  position: relative; margin-bottom: 30px;
+}
+.loader-mug svg { width: 100%; height: 100%; }
+.loader-mug .fill {
+  animation: fillUp 1.8s ease-out forwards;
+  transform-origin: bottom;
+}
+@keyframes fillUp {
+  from { clip-path: inset(100% 0 0 0); }
+  to   { clip-path: inset(0% 0 0 0); }
+}
+
+.loader-bar {
+  width: 200px; height: 2px;
+  background: rgba(201,168,76,0.15);
+  border-radius: 2px; overflow: hidden;
+}
+.loader-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+  width: 0;
+  animation: loadBar 2s ease-out forwards;
+}
+@keyframes loadBar { to { width: 100%; } }
+
+.loader-text {
+  margin-top: 16px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; letter-spacing: 5px;
+  color: var(--gold); text-transform: uppercase;
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+@keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
+
+/* ===== NAV ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 0 40px;
+  height: 70px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, rgba(13,11,7,0.97) 0%, transparent 100%);
+  border-bottom: 1px solid transparent;
+  transition: all 0.4s ease;
+}
+nav.scrolled {
+  background: rgba(13,11,7,0.97);
+  border-bottom-color: var(--border);
+  backdrop-filter: blur(10px);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem; font-weight: 700;
+  color: var(--gold);
+  text-decoration: none; letter-spacing: 1px;
+}
+.nav-logo span { color: var(--cream); }
+
+.nav-links {
+  display: flex; gap: 32px; list-style: none; align-items: center;
+}
+.nav-links a {
+  color: var(--text-light); text-decoration: none;
+  font-size: 0.78rem; letter-spacing: 2.5px; text-transform: uppercase;
+  font-weight: 500; position: relative;
+  transition: color 0.3s;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.lang-switcher {
+  display: flex; gap: 8px; align-items: center;
+}
+.lang-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-light);
+  padding: 4px 10px; border-radius: 2px;
+  font-size: 0.7rem; letter-spacing: 1.5px;
+  text-transform: uppercase; cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Barlow', sans-serif;
+}
+.lang-btn:hover, .lang-btn.active {
+  background: var(--gold); border-color: var(--gold);
+  color: var(--dark); font-weight: 600;
+}
+
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 5px; background: none; border: none;
+}
+.hamburger span {
+  width: 24px; height: 1.5px; background: var(--gold);
+  transition: all 0.3s; display: block;
+}
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+/* ===== HERO ===== */
+#hero {
+  height: 100vh; min-height: 600px;
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 60% at 70% 40%, rgba(139,58,15,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 20% 70%, rgba(139,26,26,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 80% at 50% 50%, rgba(201,168,76,0.04) 0%, transparent 70%),
+    var(--dark);
+}
+
+/* Animated bubbles */
+.bubbles {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.bubble {
+  position: absolute; bottom: -20px;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(201,168,76,0.4);
+  animation: riseUp linear infinite;
+}
+@keyframes riseUp {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.3; }
+  100% { transform: translateY(-100vh) translateX(20px); opacity: 0; }
+}
+
+.hero-ornament {
+  position: absolute;
+  border: 1px solid var(--border);
+  animation: rotateSlow 30s linear infinite;
+}
+.hero-ornament-1 {
+  width: 500px; height: 500px; border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%) rotate(0deg);
+  border-style: dashed;
+}
+.hero-ornament-2 {
+  width: 700px; height: 700px; border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%) rotate(0deg);
+  animation-duration: 50s; animation-direction: reverse;
+  opacity: 0.4;
+}
+@keyframes rotateSlow {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to   { transform: translate(-50%,-50%) rotate(360deg); }
+}
+
+.hero-content {
+  text-align: center; position: relative; z-index: 2;
+  padding: 0 20px;
+}
+
+.hero-eyebrow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.75rem; letter-spacing: 6px;
+  color: var(--gold); text-transform: uppercase;
+  margin-bottom: 24px;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.8s ease 2.4s forwards;
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 9vw, 8rem);
+  font-weight: 900; line-height: 0.9;
+  color: var(--cream);
+  opacity: 0; transform: translateY(30px);
+  animation: fadeUp 0.9s ease 2.6s forwards;
+}
+.hero-title em {
+  font-style: italic; color: var(--gold);
+  display: block;
+}
+.hero-subtitle {
+  margin-top: 20px;
+  font-size: clamp(0.85rem, 2vw, 1.05rem);
+  color: var(--text-light); letter-spacing: 1px;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.8s ease 2.9s forwards;
+}
+.hero-divider {
+  width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 24px auto;
+  opacity: 0; animation: fadeIn 0.8s ease 3.1s forwards;
+}
+.hero-cta {
+  display: inline-flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.8s ease 3.3s forwards;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  color: var(--dark); text-decoration: none;
+  padding: 14px 36px; font-size: 0.78rem;
+  letter-spacing: 3px; text-transform: uppercase;
+  font-weight: 700; border-radius: 2px;
+  font-family: 'Barlow Condensed', sans-serif;
+  transition: all 0.3s; border: none; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.btn-primary::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.2));
+  transform: translateX(-100%); transition: transform 0.4s;
+}
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(201,168,76,0.3); }
+
+.btn-outline {
+  background: transparent; color: var(--gold);
+  padding: 13px 36px; font-size: 0.78rem;
+  letter-spacing: 3px; text-transform: uppercase;
+  font-weight: 600; border-radius: 2px;
+  font-family: 'Barlow Condensed', sans-serif;
+  border: 1px solid var(--gold); text-decoration: none;
+  transition: all 0.3s; cursor: pointer;
+}
+.btn-outline:hover {
+  background: rgba(201,168,76,0.1); transform: translateY(-2px);
+}
+
+.hero-scroll {
+  position: absolute; bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: fadeIn 0.8s ease 4s forwards;
+}
+.hero-scroll span {
+  font-size: 0.65rem; letter-spacing: 3px;
+  color: var(--gold); text-transform: uppercase;
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(180deg, var(--gold) 0%, transparent 100%);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%,100% { transform: scaleY(1); opacity: 1; }
+  50% { transform: scaleY(0.5); opacity: 0.5; }
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* ===== SECTIONS COMMON ===== */
+section { padding: 100px 0; }
+
+.container {
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 40px;
+}
+
+.section-eyebrow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.72rem; letter-spacing: 5px;
+  color: var(--gold); text-transform: uppercase;
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 16px;
+}
+.section-eyebrow::before, .section-eyebrow::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border));
+}
+.section-eyebrow::after {
+  background: linear-gradient(270deg, transparent, var(--border));
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700; line-height: 1.1;
+  color: var(--cream); text-align: center;
+  margin-bottom: 16px;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+
+.section-subtitle {
+  text-align: center; max-width: 600px; margin: 0 auto 60px;
+  color: var(--text-light); line-height: 1.8;
+  font-size: 0.95rem;
+}
+
+/* Reveal animation */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ===== ADVANTAGES ===== */
+#advantages {
+  background: var(--dark2);
+  position: relative; overflow: hidden;
+}
+#advantages::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+#advantages::after {
+  content: ''; position: absolute;
+  bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.advantages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2px; margin-top: 60px;
+}
+
+.advantage-card {
+  background: var(--dark3);
+  padding: 48px 36px;
+  position: relative; overflow: hidden;
+  transition: transform 0.4s ease, background 0.3s;
+  cursor: default;
+}
+.advantage-card::before {
+  content: ''; position: absolute;
+  bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: scaleX(0); transform-origin: center;
+  transition: transform 0.4s ease;
+}
+.advantage-card:hover::before { transform: scaleX(1); }
+.advantage-card:hover { background: rgba(31,24,16,0.9); transform: translateY(-4px); }
+
+.adv-icon {
+  font-size: 2.5rem; margin-bottom: 20px;
+  display: block;
+  transition: transform 0.3s;
+}
+.advantage-card:hover .adv-icon { transform: scale(1.1) rotate(5deg); }
+
+.adv-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; color: var(--gold);
+  margin-bottom: 12px; font-weight: 700;
+}
+.adv-text { color: var(--text-light); line-height: 1.7; font-size: 0.9rem; }
+
+.adv-number {
+  position: absolute; top: 20px; right: 24px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 4rem; font-weight: 900;
+  color: rgba(201,168,76,0.06);
+  line-height: 1;
+}
+
+/* ===== SERVICES ===== */
+#services {
+  background: var(--dark);
+  position: relative;
+}
+
+.services-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: center;
+  margin-top: 60px;
+}
+
+.services-list { display: flex; flex-direction: column; gap: 4px; }
+
+.service-item {
+  padding: 24px 28px;
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
+  transition: all 0.3s ease;
+  cursor: default; position: relative;
+}
+.service-item::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: var(--gold); transform: scaleY(0); transform-origin: top;
+  transition: transform 0.3s ease;
+}
+.service-item:hover::before { transform: scaleY(1); }
+.service-item:hover {
+  background: rgba(201,168,76,0.04);
+  border-color: var(--border);
+  border-left-color: transparent;
+  padding-left: 36px;
+}
+
+.service-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; color: var(--cream);
+  margin-bottom: 6px; font-weight: 700;
+}
+.service-desc { color: var(--text-light); font-size: 0.88rem; line-height: 1.6; }
+
+.services-visual {
+  position: relative; display: flex;
+  align-items: center; justify-content: center;
+}
+
+.beer-glass {
+  width: 200px; position: relative;
+}
+.beer-ring {
+  position: absolute;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  animation: expandRing 3s ease-out infinite;
+}
+@keyframes expandRing {
+  0%   { width: 200px; height: 200px; opacity: 0.8; }
+  100% { width: 400px; height: 400px; opacity: 0; }
+}
+.beer-ring:nth-child(2) { animation-delay: 1s; }
+.beer-ring:nth-child(3) { animation-delay: 2s; }
+
+.glass-svg {
+  position: relative; z-index: 1;
+  filter: drop-shadow(0 0 30px rgba(201,168,76,0.2));
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* ===== MENU / ASSORTMENT ===== */
+#menu {
+  background: var(--dark2);
+  position: relative; overflow: hidden;
+}
+#menu::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 50% 60% at 80% 20%, rgba(139,58,15,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 10% 80%, rgba(139,26,26,0.06) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.menu-tabs {
+  display: flex; gap: 4px; justify-content: center;
+  margin-bottom: 50px; flex-wrap: wrap;
+}
+.menu-tab {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-light); padding: 10px 28px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase;
+  cursor: pointer; transition: all 0.3s; border-radius: 1px;
+}
+.menu-tab:hover { border-color: var(--gold); color: var(--gold); }
+.menu-tab.active {
+  background: var(--gold); border-color: var(--gold);
+  color: var(--dark); font-weight: 700;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.menu-grid.hidden { display: none; }
+
+.menu-card {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  padding: 32px 28px;
+  position: relative; overflow: hidden;
+  transition: all 0.35s ease;
+  border-radius: 2px;
+}
+.menu-card::before {
+  content: ''; position: absolute;
+  top: -50%; right: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at center, rgba(201,168,76,0.06) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.4s;
+}
+.menu-card:hover::before { opacity: 1; }
+.menu-card:hover {
+  border-color: rgba(201,168,76,0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+
+.card-emoji {
+  font-size: 2rem; margin-bottom: 14px; display: block;
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem; color: var(--cream);
+  margin-bottom: 8px; font-weight: 700;
+}
+.card-desc { color: var(--text-light); font-size: 0.85rem; line-height: 1.65; }
+.card-price {
+  margin-top: 16px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.1rem; color: var(--gold); font-weight: 700;
+  letter-spacing: 1px;
+}
+.card-badge {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--amber); color: var(--cream);
+  font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 1px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+}
+
+/* ===== HOURS / INFO ===== */
+#info {
+  background: var(--dark);
+  border-top: 1px solid var(--border);
+}
+
+.info-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 2px; margin-top: 60px;
+}
+
+.info-block {
+  background: var(--dark2);
+  padding: 50px 40px; text-align: center;
+  position: relative; overflow: hidden;
+  transition: background 0.3s;
+}
+.info-block:hover { background: var(--dark3); }
+.info-block-icon {
+  font-size: 2.5rem; margin-bottom: 20px; display: block;
+}
+.info-block-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.72rem; letter-spacing: 4px;
+  color: var(--gold); text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.info-block-content { color: var(--cream2); line-height: 1.9; font-size: 0.9rem; }
+.info-block-content strong { color: var(--gold); font-weight: 600; }
+
+/* ===== MAP ===== */
+#map-section {
+  background: var(--dark2);
+  padding: 0;
+}
+
+.map-header {
+  padding: 80px 40px 50px;
+  text-align: center;
+}
+
+.map-container {
+  position: relative;
+  height: 450px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.map-container iframe {
+  width: 100%; height: 100%;
+  border: none; display: block;
+  filter: grayscale(30%) contrast(1.1);
+}
+.map-overlay-badge {
+  position: absolute; top: 20px; left: 20px;
+  background: rgba(13,11,7,0.92); border: 1px solid var(--gold);
+  padding: 16px 22px; backdrop-filter: blur(8px);
+  border-radius: 2px;
+}
+.mob-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem; color: var(--gold); font-weight: 700;
+}
+.mob-addr {
+  font-size: 0.8rem; color: var(--text-light);
+  margin-top: 4px; line-height: 1.5;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--dark);
+  border-top: 1px solid var(--border);
+  padding: 60px 40px 40px;
+  text-align: center;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem; color: var(--gold); font-weight: 900;
+  margin-bottom: 8px;
+}
+.footer-sub {
+  font-size: 0.78rem; letter-spacing: 3px;
+  color: var(--text-light); text-transform: uppercase;
+  margin-bottom: 30px;
+}
+.footer-divider {
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 30px 0;
+}
+.footer-copy {
+  font-size: 0.78rem; color: rgba(200,186,160,0.4); letter-spacing: 1px;
+}
+
+/* ===== MOBILE NAV MENU ===== */
+.mobile-menu {
+  position: fixed; inset: 0; z-index: 990;
+  background: rgba(13,11,7,0.98);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 32px;
+  transform: translateX(100%); transition: transform 0.4s ease;
+  backdrop-filter: blur(20px);
+}
+.mobile-menu.open { transform: translateX(0); }
+.mobile-menu a {
+  color: var(--cream); text-decoration: none;
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem; font-weight: 700;
+  transition: color 0.3s;
+}
+.mobile-menu a:hover { color: var(--gold); }
+.mobile-lang {
+  display: flex; gap: 12px; margin-top: 20px;
+}
+
+/* ===== DECORATION ===== */
+.gold-line {
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 20px 0;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .services-layout { grid-template-columns: 1fr; }
+  .services-visual { display: none; }
+  .info-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .nav-links, .lang-switcher { display: none; }
+  .hamburger { display: flex; }
+
+  section { padding: 70px 0; }
+  .container { padding: 0 20px; }
+
+  .hero-ornament-1 { width: 300px; height: 300px; }
+  .hero-ornament-2 { width: 420px; height: 420px; }
+
+  .advantages-grid { grid-template-columns: 1fr; gap: 2px; }
+  .info-grid { grid-template-columns: 1fr; }
+  .menu-grid { grid-template-columns: 1fr; }
+
+  .map-container { height: 350px; }
+  .map-overlay-badge { display: none; }
+
+  footer { padding: 50px 20px 30px; }
+}
+
+@media (max-width: 480px) {
+  .menu-tabs { gap: 6px; }
+  .menu-tab { padding: 8px 16px; font-size: 0.72rem; letter-spacing: 2px; }
+  .section-title { font-size: 1.8rem; }
+}
+
+/* ===== SCROLL PROGRESS ===== */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  z-index: 2000; width: 0%;
+  transition: width 0.1s linear;
+}
+
+/* ===== TEXT GLOW ===== */
+.glow { text-shadow: 0 0 40px rgba(201,168,76,0.4); }
+
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-mug">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- mug outline -->
+      <rect x="10" y="25" width="45" height="48" rx="3" stroke="#C9A84C" stroke-width="2" fill="rgba(201,168,76,0.05)"/>
+      <path d="M55 32h8a6 6 0 0 1 0 12h-8" stroke="#C9A84C" stroke-width="2"/>
+      <!-- foam -->
+      <ellipse cx="32" cy="25" rx="22" ry="6" fill="#E8D9B8" opacity="0.7" class="fill"/>
+      <!-- beer fill -->
+      <rect x="12" y="31" width="41" height="40" rx="1" fill="rgba(201,168,76,0.35)" class="fill"/>
+      <!-- bubbles in glass -->
+      <circle cx="24" cy="50" r="1.5" fill="rgba(232,201,106,0.6)" class="fill"/>
+      <circle cx="34" cy="42" r="1" fill="rgba(232,201,106,0.6)" class="fill"/>
+      <circle cx="42" cy="55" r="1.5" fill="rgba(232,201,106,0.6)" class="fill"/>
+    </svg>
+  </div>
+  <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+  <div class="loader-text" id="loader-lang-text">Načítání...</div>
+</div>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo" data-i18n="nav-logo">Holešovický <span>Pub</span></a>
+  <ul class="nav-links">
+    <li><a href="#advantages" data-i18n="nav-adv">Výhody</a></li>
+    <li><a href="#services" data-i18n="nav-serv">Služby</a></li>
+    <li><a href="#menu" data-i18n="nav-menu">Nápoje & jídlo</a></li>
+    <li><a href="#info" data-i18n="nav-info">Informace</a></li>
+    <li><a href="#map-section" data-i18n="nav-map">Kde jsme</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#advantages" onclick="toggleMobileMenu()" data-i18n="nav-adv">Výhody</a>
+  <a href="#services" onclick="toggleMobileMenu()" data-i18n="nav-serv">Služby</a>
+  <a href="#menu" onclick="toggleMobileMenu()" data-i18n="nav-menu">Nápoje & jídlo</a>
+  <a href="#info" onclick="toggleMobileMenu()" data-i18n="nav-info">Informace</a>
+  <a href="#map-section" onclick="toggleMobileMenu()" data-i18n="nav-map">Kde jsme</a>
+  <div class="mobile-lang">
+    <button class="lang-btn active" onclick="setLang('cs');toggleMobileMenu()">CS</button>
+    <button class="lang-btn" onclick="setLang('en');toggleMobileMenu()">EN</button>
+    <button class="lang-btn" onclick="setLang('de');toggleMobileMenu()">DE</button>
+    <button class="lang-btn" onclick="setLang('ru');toggleMobileMenu()">RU</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="bubbles" id="bubbles"></div>
+  <div class="hero-ornament hero-ornament-1"></div>
+  <div class="hero-ornament hero-ornament-2"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow" data-i18n="hero-eyebrow">Praha 7 · Holešovice · Od 9:30</div>
+    <h1 class="hero-title">
+      Holešovický<em data-i18n="hero-title-em">Pub</em>
+    </h1>
+    <p class="hero-subtitle" data-i18n="hero-subtitle">Pravé české pivo · Domácí kuchyně · Skvělá atmosféra</p>
+    <div class="hero-divider"></div>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-primary" data-i18n="hero-cta1">Prohlédnout menu</a>
+      <a href="#map-section" class="btn-outline" data-i18n="hero-cta2">Kde nás najdete</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span data-i18n="scroll-text">Rolovat</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="container">
+    <div class="section-eyebrow reveal" data-i18n="adv-eyebrow">Proč k nám</div>
+    <h2 class="section-title reveal reveal-delay-1"><em data-i18n="adv-title-em">Výhody</em> <span data-i18n="adv-title-rest">naší hospody</span></h2>
+    <p class="section-subtitle reveal reveal-delay-2" data-i18n="adv-subtitle">Jsme srdcem Holešovic – místo, kde se sejde dobrá parta, poctivé jídlo a výborné pivo.</p>
+    <div class="advantages-grid">
+      <div class="advantage-card reveal reveal-delay-1">
+        <span class="adv-number">01</span>
+        <span class="adv-icon">🍺</span>
+        <div class="adv-title" data-i18n="adv1-title">Pilsner Urquell z tanku</div>
+        <p class="adv-text" data-i18n="adv1-text">Čepujeme nepasterizovaný Pilsner Urquell přímo z tanku – čerstvý, krémový, dokonalý.</p>
+      </div>
+      <div class="advantage-card reveal reveal-delay-2">
+        <span class="adv-number">02</span>
+        <span class="adv-icon">🍽️</span>
+        <div class="adv-title" data-i18n="adv2-title">Domácí česká kuchyně</div>
+        <p class="adv-text" data-i18n="adv2-text">Denní menu, svíčková, guláš, řízek – poctivá jídla připravená každý den ze čerstvých surovin.</p>
+      </div>
+      <div class="advantage-card reveal reveal-delay-3">
+        <span class="adv-number">03</span>
+        <span class="adv-icon">🕙</span>
+        <div class="adv-title" data-i18n="adv3-title">Otevřeno každý den</div>
+        <p class="adv-text" data-i18n="adv3-text">Přijďte kdykoliv – jsme tu pro vás sedm dní v týdnu od 9:30 do 1:00 v noci.</p>
+      </div>
+      <div class="advantage-card reveal reveal-delay-4">
+        <span class="adv-number">04</span>
+        <span class="adv-icon">🎉</span>
+        <div class="adv-title" data-i18n="adv4-title">Soukromé akce</div>
+        <p class="adv-text" data-i18n="adv4-text">Narozeniny, firemní večírky, rodinné oslavy – vše zorganizujeme podle vašich představ.</p>
+      </div>
+      <div class="advantage-card reveal reveal-delay-1">
+        <span class="adv-number">05</span>
+        <span class="adv-icon">📍</span>
+        <div class="adv-title" data-i18n="adv5-title">Skvělá poloha</div>
+        <p class="adv-text" data-i18n="adv5-text">Dělnická 13, samé srdce Holešovic. Snadno dostupné MHD i autem, poblíž metra C.</p>
+      </div>
+      <div class="advantage-card reveal reveal-delay-2">
+        <span class="adv-number">06</span>
+        <span class="adv-icon">🌿</span>
+        <div class="adv-title" data-i18n="adv6-title">Vegetariánské & bezmasé</div>
+        <p class="adv-text" data-i18n="adv6-text">V nabídce máme také bezmasá jídla, pasty a saláty – pro každého něco výborného.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="section-eyebrow reveal" data-i18n="serv-eyebrow">Co nabízíme</div>
+    <h2 class="section-title reveal reveal-delay-1"><span data-i18n="serv-title-pre">Naše </span><em data-i18n="serv-title-em">Služby</em></h2>
+    <div class="services-layout">
+      <div class="services-list">
+        <div class="service-item reveal reveal-delay-1">
+          <div class="service-name" data-i18n="s1-name">Denní menu</div>
+          <p class="service-desc" data-i18n="s1-desc">Každý pracovní den připravujeme výběr polévky a hlavního jídla za výhodnou cenu. Domácí chuť bez kompromisů.</p>
+        </div>
+        <div class="service-item reveal reveal-delay-2">
+          <div class="service-name" data-i18n="s2-name">Točené pivo & nápoje</div>
+          <p class="service-desc" data-i18n="s2-desc">Pilsner Urquell, Radegast, Kofola, Birell – a také spirits, lihoviny, whiskey a míchané nápoje.</p>
+        </div>
+        <div class="service-item reveal reveal-delay-3">
+          <div class="service-name" data-i18n="s3-name">Tex-Mex &amp; mezinárodní kuchyně</div>
+          <p class="service-desc" data-i18n="s3-desc">Vedle klasické české kuchyně nabízíme Tex-Mex pokrmy, pasty a svěží saláty.</p>
+        </div>
+        <div class="service-item reveal reveal-delay-4">
+          <div class="service-name" data-i18n="s4-name">Akce &amp; oslavy</div>
+          <p class="service-desc" data-i18n="s4-desc">Pronájem prostoru pro soukromé akce. Oslavy narozenin, firemní večírky, sportovní přenosy.</p>
+        </div>
+        <div class="service-item reveal reveal-delay-2">
+          <div class="service-name" data-i18n="s5-name">Dezerty</div>
+          <p class="service-desc" data-i18n="s5-desc">Sladká tečka na závěr – domácí dezerty, které potěší každého sladkého mlsna.</p>
+        </div>
+      </div>
+      <div class="services-visual">
+        <div class="beer-ring"></div>
+        <div class="beer-ring"></div>
+        <div class="beer-ring"></div>
+        <svg class="glass-svg" width="180" height="260" viewBox="0 0 180 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- glass body -->
+          <path d="M30 40 L18 240 Q18 252 30 252 L150 252 Q162 252 162 240 L150 40 Z" fill="rgba(201,168,76,0.05)" stroke="rgba(201,168,76,0.4)" stroke-width="2"/>
+          <!-- beer liquid -->
+          <path d="M35 100 L22 240 Q22 248 30 248 L150 248 Q158 248 158 240 L145 100 Z" fill="rgba(201,168,76,0.25)"/>
+          <!-- foam top -->
+          <ellipse cx="90" cy="100" rx="55" ry="14" fill="rgba(232,217,184,0.7)"/>
+          <ellipse cx="68" cy="98" rx="14" ry="10" fill="rgba(240,230,200,0.8)"/>
+          <ellipse cx="95" cy="96" rx="18" ry="12" fill="rgba(240,230,200,0.8)"/>
+          <ellipse cx="118" cy="99" rx="12" ry="9" fill="rgba(240,230,200,0.8)"/>
+          <!-- bubbles -->
+          <circle cx="75" cy="160" r="3" fill="rgba(201,168,76,0.5)"/>
+          <circle cx="100" cy="140" r="2" fill="rgba(201,168,76,0.5)"/>
+          <circle cx="118" cy="175" r="2.5" fill="rgba(201,168,76,0.5)"/>
+          <circle cx="62" cy="195" r="2" fill="rgba(201,168,76,0.4)"/>
+          <!-- highlight -->
+          <path d="M40 55 L37 200" stroke="rgba(255,255,255,0.1)" stroke-width="6" stroke-linecap="round"/>
+          <!-- rim -->
+          <ellipse cx="90" cy="40" rx="60" ry="12" fill="none" stroke="rgba(201,168,76,0.6)" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU / ASSORTMENT -->
+<section id="menu">
+  <div class="container">
+    <div class="section-eyebrow reveal" data-i18n="menu-eyebrow">Naše nabídka</div>
+    <h2 class="section-title reveal reveal-delay-1"><span data-i18n="menu-title-pre">Nápoje </span><em data-i18n="menu-title-em">&amp; Jídlo</em></h2>
+    <p class="section-subtitle reveal reveal-delay-2" data-i18n="menu-subtitle">Vyberte si ze širokého sortimentu – od čepovaného piva až po domácí dezerty.</p>
+
+    <div class="menu-tabs reveal reveal-delay-3">
+      <button class="menu-tab active" onclick="switchTab('beer')" data-i18n="tab-beer">🍺 Pivo</button>
+      <button class="menu-tab" onclick="switchTab('food')" data-i18n="tab-food">🍽️ Jídlo</button>
+      <button class="menu-tab" onclick="switchTab('spirits')" data-i18n="tab-spirits">🥃 Nápoje</button>
+      <button class="menu-tab" onclick="switchTab('specials')" data-i18n="tab-specials">⭐ Speciality</button>
+    </div>
+
+    <!-- BEER -->
+    <div class="menu-grid" id="tab-beer">
+      <div class="menu-card reveal">
+        <span class="card-emoji">🍺</span>
+        <div class="card-badge" data-i18n="badge-tank">Z tanku</div>
+        <div class="card-title">Pilsner Urquell</div>
+        <p class="card-desc" data-i18n="beer1-desc">Nepasterizovaný světlý ležák přímo z tanku. Zlatavá barva, jemná hořkost, dokonalá pěna.</p>
+        <div class="card-price">0,5l · 0,3l</div>
+      </div>
+      <div class="menu-card reveal reveal-delay-1">
+        <span class="card-emoji">🍻</span>
+        <div class="card-title">Radegast</div>
+        <p class="card-desc" data-i18n="beer2-desc">Plnotučný moravský ležák s výraznou chmelovou vůní. Oblíbená klasika.</p>
+        <div class="card-price">0,5l · 0,3l</div>
+      </div>
+      <div class="menu-card reveal reveal-delay-2">
+        <span class="card-emoji">🥤</span>
+        <div class="card-title">Kofola</div>
+        <p class="card-desc" data-i18n="beer3-desc">Legendární česká kola s bylinkami. Pro ty, kdo preferují nealkoholické osvěžení.</p>
+        <div class="card-price">0,5l · 0,3l</div>
+      </div>
+      <div class="menu-card reveal reveal-delay-3">
+        <span class="card-emoji">🌾</span>
+        <div class="card-badge" data-i18n="badge-noalc">Bez alkoholu</div>
+        <div class="card-title">Birell</div>
+        <p class="card-desc" data-i18n="beer4-desc">Nealkoholické pivo plné chuti – pro řidiče a ty, kdo si dopřejí chuť piva kdykoli.</p>
+        <div class="card-price">0,5l · 0,3l</div>
+      </div>
+    </div>
+
+    <!-- FOOD -->
+    <div class="menu-grid hidden" id="tab-food">
+      <div class="menu-card reveal">
+        <span class="card-emoji">🥣</span>
+        <div class="card-badge" data-i18n="badge-daily">Denně</div>
+        <div class="card-title" data-i18n="food1-title">Denní menu</div>
+        <p class="card-desc" data-i18n="food1-desc">Polévka + hlavní jídlo připravené ze čerstvých surovin. Každý den jinak.</p>
+        <div class="card-price" data-i18n="food1-price">od 120 Kč</div>
+      </div>
+      <div class="menu-card reveal reveal-delay-1">
+        <span class="card-emoji">🥩</span>
+        <div class="card-title" data-i18n="food2-title">Svíčková na smetaně</div>
+        <p class="card-desc" data-i18n="food2-desc">Klasická česká svíčková se šlehačkou, houskovým knedlíkem a brusinkami.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-2">
+        <span class="card-emoji">🌮</span>
+        <div class="card-title">Tex-Mex</div>
+        <p class="card-desc" data-i18n="food3-desc">Burrito, quesadilla, nachos – mexická kuchyně s českým přístupem.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-3">
+        <span class="card-emoji">🥗</span>
+        <div class="card-title" data-i18n="food4-title">Saláty & pasty</div>
+        <p class="card-desc" data-i18n="food4-desc">Čerstvé saláty a pasty pro lehčí volbu. Perfektní na oběd nebo večeři.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-1">
+        <span class="card-emoji">🍰</span>
+        <div class="card-title" data-i18n="food5-title">Dezerty</div>
+        <p class="card-desc" data-i18n="food5-desc">Domácí dezerty jako palačinky, čokoládové pečivo a sezónní sladkosti.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-2">
+        <span class="card-emoji">🥦</span>
+        <div class="card-title" data-i18n="food6-title">Bezmasá jídla</div>
+        <p class="card-desc" data-i18n="food6-desc">Vegetariánské alternativy – chutné, sytné, pro každého.</p>
+      </div>
+    </div>
+
+    <!-- SPIRITS -->
+    <div class="menu-grid hidden" id="tab-spirits">
+      <div class="menu-card reveal">
+        <span class="card-emoji">🥃</span>
+        <div class="card-title" data-i18n="sp1-title">Whiskey & Whisky</div>
+        <p class="card-desc" data-i18n="sp1-desc">Výběr skotských single maltů, irských blendů a amerických bourbon whiskeys.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-1">
+        <span class="card-emoji">🍸</span>
+        <div class="card-title" data-i18n="sp2-title">Lihoviny & Spirits</div>
+        <p class="card-desc" data-i18n="sp2-desc">Vodka, gin, rum, tequila – základní i prémiové značky pro každou náladu.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-2">
+        <span class="card-emoji">🍹</span>
+        <div class="card-title" data-i18n="sp3-title">Likéry</div>
+        <p class="card-desc" data-i18n="sp3-desc">Sladké i hořké likéry, domácí becherovka, slivovitz a další české speciality.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-3">
+        <span class="card-emoji">🧃</span>
+        <div class="card-title" data-i18n="sp4-title">Nealkoholické nápoje</div>
+        <p class="card-desc" data-i18n="sp4-desc">Džusy, minerálky, limonády, káva a čaj – pro každého hosta správná volba.</p>
+      </div>
+    </div>
+
+    <!-- SPECIALS -->
+    <div class="menu-grid hidden" id="tab-specials">
+      <div class="menu-card reveal">
+        <span class="card-emoji">🏆</span>
+        <div class="card-badge" data-i18n="badge-best">Bestseller</div>
+        <div class="card-title" data-i18n="spec1-title">Pivo z tanku – Speciál</div>
+        <p class="card-desc" data-i18n="spec1-desc">Výčepní Pilsner Urquell přímo z chlazeného tanku – nesrovnatelná čerstvost a chuť.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-1">
+        <span class="card-emoji">🎵</span>
+        <div class="card-title" data-i18n="spec2-title">Večerní posezení</div>
+        <p class="card-desc" data-i18n="spec2-desc">Každý víkend živá atmosféra, sportovní přenosy a výjimečné nabídky pro stálé hosty.</p>
+      </div>
+      <div class="menu-card reveal reveal-delay-2">
+        <span class="card-emoji">🎂</span>
+        <div class="card-title" data-i18n="spec3-title">Narozeninový večírek</div>
+        <p class="card-desc" data-i18n="spec3-desc">Rezervujte celý pub jen pro sebe. Speciální menu, výzdoba a osobní obsluha.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INFO -->
+<section id="info">
+  <div class="container">
+    <div class="section-eyebrow reveal" data-i18n="info-eyebrow">Praktické informace</div>
+    <h2 class="section-title reveal reveal-delay-1"><span data-i18n="info-title-pre">Vše, co </span><em data-i18n="info-title-em">potřebujete vědět</em></h2>
+    <div class="info-grid">
+      <div class="info-block reveal reveal-delay-1">
+        <span class="info-block-icon">🕙</span>
+        <div class="info-block-title" data-i18n="info-hours-title">Otevírací doba</div>
+        <div class="info-block-content" data-i18n="info-hours">
+          <strong>Po – Ne</strong><br>
+          9:30 – 01:00<br><br>
+          <strong>Kuchyně</strong><br>
+          do 22:00
+        </div>
+      </div>
+      <div class="info-block reveal reveal-delay-2">
+        <span class="info-block-icon">📍</span>
+        <div class="info-block-title" data-i18n="info-addr-title">Adresa</div>
+        <div class="info-block-content" data-i18n="info-addr">
+          <strong>Dělnická 541/13</strong><br>
+          170 00 Praha 7<br>
+          Holešovice<br><br>
+          Metro C: Nádraží Holešovice
+        </div>
+      </div>
+      <div class="info-block reveal reveal-delay-3">
+        <span class="info-block-icon">📞</span>
+        <div class="info-block-title" data-i18n="info-contact-title">Kontakt &amp; Rezervace</div>
+        <div class="info-block-content" data-i18n="info-contact">
+          Rezervace stolů<br>přes Facebook nebo<br>osobně na místě.<br><br>
+          <strong>Holešovický Pub</strong><br>
+          Praha, Holešovice
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="map-section">
+  <div class="map-header">
+    <div class="section-eyebrow reveal" data-i18n="map-eyebrow">Najděte nás</div>
+    <h2 class="section-title reveal reveal-delay-1"><span data-i18n="map-title-pre">Jsme </span><em data-i18n="map-title-em">tady</em></h2>
+  </div>
+  <div class="map-container">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.2!2d14.4458167!3d50.1033111!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94b6aceede87%3A0x345009bce8765d8d!2sHole%C5%A1ovick%C3%BD%20pub!5e0!3m2!1scs!2scz!4v1699999999999"
+      allowfullscreen="" loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="Holešovický Pub mapa">
+    </iframe>
+    <div class="map-overlay-badge">
+      <div class="mob-name">Holešovický Pub</div>
+      <div class="mob-addr">Dělnická 541/13<br>Praha 7, Holešovice</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Holešovický Pub</div>
+  <div class="footer-sub" data-i18n="footer-sub">Praha 7 · Holešovice · Dělnická 13</div>
+  <div class="gold-line"></div>
+  <div class="footer-copy" data-i18n="footer-copy">© 2025 Holešovický Pub. Všechna práva vyhrazena.</div>
+</footer>
+
+<script>
+// ===== TRANSLATIONS =====
+const translations = {
+  cs: {
+    "nav-adv": "Výhody", "nav-serv": "Služby", "nav-menu": "Nápoje & jídlo",
+    "nav-info": "Informace", "nav-map": "Kde jsme",
+    "hero-eyebrow": "Praha 7 · Holešovice · Od 9:30",
+    "hero-title-em": "Pub", "hero-subtitle": "Pravé české pivo · Domácí kuchyně · Skvělá atmosféra",
+    "hero-cta1": "Prohlédnout menu", "hero-cta2": "Kde nás najdete",
+    "scroll-text": "Rolovat",
+    "adv-eyebrow": "Proč k nám", "adv-title-em": "Výhody", "adv-title-rest": "naší hospody",
+    "adv-subtitle": "Jsme srdcem Holešovic – místo, kde se sejde dobrá parta, poctivé jídlo a výborné pivo.",
+    "adv1-title": "Pilsner Urquell z tanku", "adv1-text": "Čepujeme nepasterizovaný Pilsner Urquell přímo z tanku – čerstvý, krémový, dokonalý.",
+    "adv2-title": "Domácí česká kuchyně", "adv2-text": "Denní menu, svíčková, guláš, řízek – poctivá jídla připravená každý den ze čerstvých surovin.",
+    "adv3-title": "Otevřeno každý den", "adv3-text": "Přijďte kdykoliv – jsme tu pro vás sedm dní v týdnu od 9:30 do 1:00 v noci.",
+    "adv4-title": "Soukromé akce", "adv4-text": "Narozeniny, firemní večírky, rodinné oslavy – vše zorganizujeme podle vašich představ.",
+    "adv5-title": "Skvělá poloha", "adv5-text": "Dělnická 13, samé srdce Holešovic. Snadno dostupné MHD i autem, poblíž metra C.",
+    "adv6-title": "Vegetariánské & bezmasé", "adv6-text": "V nabídce máme také bezmasá jídla, pasty a saláty – pro každého něco výborného.",
+    "serv-eyebrow": "Co nabízíme", "serv-title-pre": "Naše ", "serv-title-em": "Služby",
+    "s1-name": "Denní menu", "s1-desc": "Každý pracovní den připravujeme výběr polévky a hlavního jídla za výhodnou cenu.",
+    "s2-name": "Točené pivo & nápoje", "s2-desc": "Pilsner Urquell, Radegast, Kofola, Birell – a také spirits, lihoviny, whiskey.",
+    "s3-name": "Tex-Mex & mezinárodní kuchyně", "s3-desc": "Vedle klasické české kuchyně nabízíme Tex-Mex pokrmy, pasty a svěží saláty.",
+    "s4-name": "Akce & oslavy", "s4-desc": "Pronájem prostoru pro soukromé akce. Oslavy narozenin, firemní večírky.",
+    "s5-name": "Dezerty", "s5-desc": "Sladká tečka na závěr – domácí dezerty, které potěší každého sladkého mlsna.",
+    "menu-eyebrow": "Naše nabídka", "menu-title-pre": "Nápoje ", "menu-title-em": "& Jídlo",
+    "menu-subtitle": "Vyberte si ze širokého sortimentu – od čepovaného piva až po domácí dezerty.",
+    "tab-beer": "🍺 Pivo", "tab-food": "🍽️ Jídlo", "tab-spirits": "🥃 Nápoje", "tab-specials": "⭐ Speciality",
+    "badge-tank": "Z tanku", "badge-noalc": "Bez alkoholu", "badge-daily": "Denně", "badge-best": "Bestseller",
+    "beer1-desc": "Nepasterizovaný světlý ležák přímo z tanku. Zlatavá barva, jemná hořkost, dokonalá pěna.",
+    "beer2-desc": "Plnotučný moravský ležák s výraznou chmelovou vůní. Oblíbená klasika.",
+    "beer3-desc": "Legendární česká kola s bylinkami. Pro ty, kdo preferují nealkoholické osvěžení.",
+    "beer4-desc": "Nealkoholické pivo plné chuti – pro řidiče a ty, kdo si dopřejí chuť piva kdykoli.",
+    "food1-title": "Denní menu", "food1-desc": "Polévka + hlavní jídlo připravené ze čerstvých surovin. Každý den jinak.", "food1-price": "od 120 Kč",
+    "food2-title": "Svíčková na smetaně", "food2-desc": "Klasická česká svíčková se šlehačkou, houskovým knedlíkem a brusinkami.",
+    "food3-desc": "Burrito, quesadilla, nachos – mexická kuchyně s českým přístupem.",
+    "food4-title": "Saláty & pasty", "food4-desc": "Čerstvé saláty a pasty pro lehčí volbu.",
+    "food5-title": "Dezerty", "food5-desc": "Domácí dezerty jako palačinky, čokoládové pečivo a sezónní sladkosti.",
+    "food6-title": "Bezmasá jídla", "food6-desc": "Vegetariánské alternativy – chutné, sytné, pro každého.",
+    "sp1-title": "Whiskey & Whisky", "sp1-desc": "Výběr skotských single maltů, irských blendů a amerických bourbon whiskeys.",
+    "sp2-title": "Lihoviny & Spirits", "sp2-desc": "Vodka, gin, rum, tequila – základní i prémiové značky pro každou náladu.",
+    "sp3-title": "Likéry", "sp3-desc": "Sladké i hořké likéry, domácí becherovka, slivovitz a další české speciality.",
+    "sp4-title": "Nealkoholické nápoje", "sp4-desc": "Džusy, minerálky, limonády, káva a čaj.",
+    "spec1-title": "Pivo z tanku – Speciál", "spec1-desc": "Výčepní Pilsner Urquell přímo z chlazeného tanku – nesrovnatelná čerstvost.",
+    "spec2-title": "Večerní posezení", "spec2-desc": "Každý víkend živá atmosféra, sportovní přenosy a výjimečné nabídky.",
+    "spec3-title": "Narozeninový večírek", "spec3-desc": "Rezervujte celý pub jen pro sebe. Speciální menu, výzdoba a osobní obsluha.",
+    "info-eyebrow": "Praktické informace", "info-title-pre": "Vše, co ", "info-title-em": "potřebujete vědět",
+    "info-hours-title": "Otevírací doba", "info-hours": "<strong>Po – Ne</strong><br>9:30 – 01:00<br><br><strong>Kuchyně</strong><br>do 22:00",
+    "info-addr-title": "Adresa", "info-addr": "<strong>Dělnická 541/13</strong><br>170 00 Praha 7<br>Holešovice<br><br>Metro C: Nádraží Holešovice",
+    "info-contact-title": "Kontakt & Rezervace", "info-contact": "Rezervace stolů<br>přes Facebook nebo<br>osobně na místě.<br><br><strong>Holešovický Pub</strong><br>Praha, Holešovice",
+    "map-eyebrow": "Najděte nás", "map-title-pre": "Jsme ", "map-title-em": "tady",
+    "footer-sub": "Praha 7 · Holešovice · Dělnická 13",
+    "footer-copy": "© 2025 Holešovický Pub. Všechna práva vyhrazena.",
+    "loading": "Načítání..."
+  },
+  en: {
+    "nav-adv": "Why Us", "nav-serv": "Services", "nav-menu": "Drinks & Food",
+    "nav-info": "Info", "nav-map": "Find Us",
+    "hero-eyebrow": "Prague 7 · Holešovice · Open from 9:30",
+    "hero-title-em": "Pub", "hero-subtitle": "Real Czech Beer · Home Cooking · Great Atmosphere",
+    "hero-cta1": "View Menu", "hero-cta2": "Find Us",
+    "scroll-text": "Scroll",
+    "adv-eyebrow": "Why Choose Us", "adv-title-em": "Advantages", "adv-title-rest": "of our pub",
+    "adv-subtitle": "We are the heart of Holešovice – a place where good company, honest food and excellent beer come together.",
+    "adv1-title": "Pilsner Urquell on Tap", "adv1-text": "We serve unpasteurized Pilsner Urquell directly from the tank – fresh, creamy, perfect.",
+    "adv2-title": "Home Czech Cuisine", "adv2-text": "Daily menu, svíčková, goulash, schnitzel – honest food prepared every day from fresh ingredients.",
+    "adv3-title": "Open Every Day", "adv3-text": "Come any time – we are here for you seven days a week from 9:30 until 1:00 AM.",
+    "adv4-title": "Private Events", "adv4-text": "Birthdays, company parties, family celebrations – we will organize everything to your wishes.",
+    "adv5-title": "Great Location", "adv5-text": "Dělnická 13, heart of Holešovice. Easily accessible by public transport, near Metro C.",
+    "adv6-title": "Vegetarian & Meatless", "adv6-text": "We also offer meatless meals, pastas and salads – something great for everyone.",
+    "serv-eyebrow": "What We Offer", "serv-title-pre": "Our ", "serv-title-em": "Services",
+    "s1-name": "Daily Menu", "s1-desc": "Every weekday we prepare a selection of soup and main course at a great price.",
+    "s2-name": "Draft Beer & Drinks", "s2-desc": "Pilsner Urquell, Radegast, Kofola, Birell – plus spirits, liqueurs, and whiskey.",
+    "s3-name": "Tex-Mex & International", "s3-desc": "Alongside classic Czech cuisine we offer Tex-Mex dishes, pastas and fresh salads.",
+    "s4-name": "Events & Parties", "s4-desc": "Venue rental for private events. Birthdays, company parties, sports screenings.",
+    "s5-name": "Desserts", "s5-desc": "A sweet finish – homemade desserts to delight every sweet tooth.",
+    "menu-eyebrow": "Our Selection", "menu-title-pre": "Drinks ", "menu-title-em": "& Food",
+    "menu-subtitle": "Choose from a wide range – from draft beer to homemade desserts.",
+    "tab-beer": "🍺 Beer", "tab-food": "🍽️ Food", "tab-spirits": "🥃 Drinks", "tab-specials": "⭐ Specials",
+    "badge-tank": "From Tank", "badge-noalc": "Non-Alcoholic", "badge-daily": "Daily", "badge-best": "Bestseller",
+    "beer1-desc": "Unpasteurized lager directly from the tank. Golden color, gentle bitterness, perfect foam.",
+    "beer2-desc": "Full-bodied Moravian lager with a distinctive hop aroma. A beloved classic.",
+    "beer3-desc": "Legendary Czech cola with herbs. For those who prefer non-alcoholic refreshment.",
+    "beer4-desc": "Non-alcoholic beer full of flavor – for drivers and anyone who enjoys the taste of beer anytime.",
+    "food1-title": "Daily Menu", "food1-desc": "Soup + main course prepared from fresh ingredients. Something different every day.", "food1-price": "from 120 CZK",
+    "food2-title": "Beef in Cream Sauce", "food2-desc": "Classic Czech svíčková with whipped cream, bread dumplings and cranberries.",
+    "food3-desc": "Burrito, quesadilla, nachos – Mexican cuisine with a Czech approach.",
+    "food4-title": "Salads & Pastas", "food4-desc": "Fresh salads and pastas for a lighter choice.",
+    "food5-title": "Desserts", "food5-desc": "Homemade desserts like pancakes, chocolate pastries and seasonal sweets.",
+    "food6-title": "Meatless Meals", "food6-desc": "Vegetarian alternatives – tasty, filling, for everyone.",
+    "sp1-title": "Whiskey & Whisky", "sp1-desc": "Selection of Scotch single malts, Irish blends and American bourbon whiskeys.",
+    "sp2-title": "Spirits & Liquors", "sp2-desc": "Vodka, gin, rum, tequila – standard and premium brands for every mood.",
+    "sp3-title": "Liqueurs", "sp3-desc": "Sweet and bitter liqueurs, Becherovka, Slivovitz and other Czech specialties.",
+    "sp4-title": "Non-Alcoholic Drinks", "sp4-desc": "Juices, mineral water, sodas, coffee and tea.",
+    "spec1-title": "Tank Beer – Special", "spec1-desc": "Pilsner Urquell directly from the chilled tank – unmatched freshness and taste.",
+    "spec2-title": "Evening Sessions", "spec2-desc": "Every weekend lively atmosphere, sports screenings and special offers.",
+    "spec3-title": "Birthday Party", "spec3-desc": "Book the entire pub just for you. Special menu, decoration and personal service.",
+    "info-eyebrow": "Practical Information", "info-title-pre": "Everything You ", "info-title-em": "Need to Know",
+    "info-hours-title": "Opening Hours", "info-hours": "<strong>Mon – Sun</strong><br>9:30 AM – 1:00 AM<br><br><strong>Kitchen</strong><br>until 10 PM",
+    "info-addr-title": "Address", "info-addr": "<strong>Dělnická 541/13</strong><br>170 00 Prague 7<br>Holešovice<br><br>Metro C: Nádraží Holešovice",
+    "info-contact-title": "Contact & Reservations", "info-contact": "Table reservations<br>via Facebook or<br>in person on site.<br><br><strong>Holešovický Pub</strong><br>Prague, Holešovice",
+    "map-eyebrow": "Find Us", "map-title-pre": "We Are ", "map-title-em": "Here",
+    "footer-sub": "Prague 7 · Holešovice · Dělnická 13",
+    "footer-copy": "© 2025 Holešovický Pub. All rights reserved.",
+    "loading": "Loading..."
+  },
+  de: {
+    "nav-adv": "Vorteile", "nav-serv": "Leistungen", "nav-menu": "Getränke & Speisen",
+    "nav-info": "Info", "nav-map": "Wo wir sind",
+    "hero-eyebrow": "Prag 7 · Holešovice · Ab 9:30 Uhr",
+    "hero-title-em": "Pub", "hero-subtitle": "Echtes tschechisches Bier · Hausmannskost · Tolle Atmosphäre",
+    "hero-cta1": "Speisekarte ansehen", "hero-cta2": "Uns finden",
+    "scroll-text": "Scrollen",
+    "adv-eyebrow": "Warum zu uns", "adv-title-em": "Vorteile", "adv-title-rest": "unseres Pubs",
+    "adv-subtitle": "Wir sind das Herz von Holešovice – ein Ort, wo gute Gesellschaft, ehrliches Essen und ausgezeichnetes Bier zusammenkommen.",
+    "adv1-title": "Pilsner Urquell vom Fass", "adv1-text": "Wir zapfen unpasteurisiertes Pilsner Urquell direkt aus dem Tank – frisch, cremig, perfekt.",
+    "adv2-title": "Tschechische Hausküche", "adv2-text": "Tagesmenü, Svíčková, Gulasch, Schnitzel – ehrliche Gerichte täglich aus frischen Zutaten.",
+    "adv3-title": "Täglich geöffnet", "adv3-text": "Kommen Sie jederzeit – wir sind sieben Tage die Woche von 9:30 bis 1:00 Uhr für Sie da.",
+    "adv4-title": "Private Veranstaltungen", "adv4-text": "Geburtstage, Firmenfeiern, Familienfeiern – wir organisieren alles nach Ihren Wünschen.",
+    "adv5-title": "Tolle Lage", "adv5-text": "Dělnická 13, mitten in Holešovice. Gut erreichbar mit ÖPNV, nahe Metro C.",
+    "adv6-title": "Vegetarisch & fleischlos", "adv6-text": "Wir bieten auch fleischlose Gerichte, Pasta und Salate – für jeden etwas Leckeres.",
+    "serv-eyebrow": "Was wir anbieten", "serv-title-pre": "Unsere ", "serv-title-em": "Leistungen",
+    "s1-name": "Tagesmenü", "s1-desc": "Jeden Werktag bereiten wir eine Suppe und ein Hauptgericht zu einem günstigen Preis vor.",
+    "s2-name": "Fassbier & Getränke", "s2-desc": "Pilsner Urquell, Radegast, Kofola, Birell – plus Spirituosen, Liköre und Whiskey.",
+    "s3-name": "Tex-Mex & International", "s3-desc": "Neben klassischer tschechischer Küche bieten wir Tex-Mex-Gerichte, Pasta und Salate.",
+    "s4-name": "Events & Feiern", "s4-desc": "Raumvermietung für private Veranstaltungen. Geburtstage, Firmenfeiern.",
+    "s5-name": "Desserts", "s5-desc": "Ein süßer Abschluss – hausgemachte Desserts für jeden Naschkatzen.",
+    "menu-eyebrow": "Unser Angebot", "menu-title-pre": "Getränke ", "menu-title-em": "& Speisen",
+    "menu-subtitle": "Wählen Sie aus einem breiten Sortiment – vom Fassbier bis zum hausgemachten Dessert.",
+    "tab-beer": "🍺 Bier", "tab-food": "🍽️ Speisen", "tab-spirits": "🥃 Getränke", "tab-specials": "⭐ Specials",
+    "badge-tank": "Vom Tank", "badge-noalc": "Alkoholfrei", "badge-daily": "Täglich", "badge-best": "Bestseller",
+    "beer1-desc": "Unpasteurisiertes Lagerbier direkt aus dem Tank. Goldene Farbe, sanfte Bitterkeit, perfekter Schaum.",
+    "beer2-desc": "Vollmundiges mährisches Lagerbier mit ausgeprägtem Hopfenaroma.",
+    "beer3-desc": "Legendäre tschechische Cola mit Kräutern. Für alkoholfreie Erfrischung.",
+    "beer4-desc": "Alkoholfreies Bier voller Geschmack – für Fahrer und alle, die jederzeit Biergeschmack genießen.",
+    "food1-title": "Tagesmenü", "food1-desc": "Suppe + Hauptgericht aus frischen Zutaten. Jeden Tag anders.", "food1-price": "ab 120 CZK",
+    "food2-title": "Rinderbraten in Sahnesoße", "food2-desc": "Klassische tschechische Svíčková mit Schlagsahne, Semmelknödeln und Preiselbeeren.",
+    "food3-desc": "Burrito, Quesadilla, Nachos – mexikanische Küche mit tschechischem Ansatz.",
+    "food4-title": "Salate & Pasta", "food4-desc": "Frische Salate und Pasta für eine leichtere Wahl.",
+    "food5-title": "Desserts", "food5-desc": "Hausgemachte Desserts wie Pfannkuchen, Schokoladengebäck und Saisonsüßigkeiten.",
+    "food6-title": "Fleischlose Gerichte", "food6-desc": "Vegetarische Alternativen – lecker, sättigend, für jeden.",
+    "sp1-title": "Whisky & Whiskey", "sp1-desc": "Auswahl an schottischen Single Malts, irischen Blends und amerikanischen Bourbons.",
+    "sp2-title": "Spirituosen", "sp2-desc": "Wodka, Gin, Rum, Tequila – Standard- und Premiummarken.",
+    "sp3-title": "Liköre", "sp3-desc": "Süße und bittere Liköre, Becherovka, Sliwowitz und andere tschechische Spezialitäten.",
+    "sp4-title": "Alkoholfreie Getränke", "sp4-desc": "Säfte, Mineralwasser, Limonaden, Kaffee und Tee.",
+    "spec1-title": "Tankbier – Spezial", "spec1-desc": "Pilsner Urquell direkt aus dem gekühlten Tank – unvergleichliche Frische.",
+    "spec2-title": "Abendveranstaltungen", "spec2-desc": "Jedes Wochenende lebhafte Atmosphäre, Sportübertragungen und besondere Angebote.",
+    "spec3-title": "Geburtstagsparty", "spec3-desc": "Buchen Sie den ganzen Pub nur für sich. Spezialmenü, Dekoration, persönlicher Service.",
+    "info-eyebrow": "Praktische Informationen", "info-title-pre": "Alles, was Sie ", "info-title-em": "wissen müssen",
+    "info-hours-title": "Öffnungszeiten", "info-hours": "<strong>Mo – So</strong><br>9:30 – 01:00 Uhr<br><br><strong>Küche</strong><br>bis 22:00 Uhr",
+    "info-addr-title": "Adresse", "info-addr": "<strong>Dělnická 541/13</strong><br>170 00 Prag 7<br>Holešovice<br><br>Metro C: Nádraží Holešovice",
+    "info-contact-title": "Kontakt & Reservierung", "info-contact": "Tischreservierungen<br>über Facebook oder<br>persönlich vor Ort.<br><br><strong>Holešovický Pub</strong><br>Prag, Holešovice",
+    "map-eyebrow": "Finden Sie uns", "map-title-pre": "Wir sind ", "map-title-em": "hier",
+    "footer-sub": "Prag 7 · Holešovice · Dělnická 13",
+    "footer-copy": "© 2025 Holešovický Pub. Alle Rechte vorbehalten.",
+    "loading": "Laden..."
+  },
+  ru: {
+    "nav-adv": "Преимущества", "nav-serv": "Услуги", "nav-menu": "Напитки и еда",
+    "nav-info": "Информация", "nav-map": "Как нас найти",
+    "hero-eyebrow": "Прага 7 · Голешовице · С 9:30",
+    "hero-title-em": "Паб", "hero-subtitle": "Настоящее чешское пиво · Домашняя кухня · Отличная атмосфера",
+    "hero-cta1": "Смотреть меню", "hero-cta2": "Как нас найти",
+    "scroll-text": "Прокрутить",
+    "adv-eyebrow": "Почему мы", "adv-title-em": "Преимущества", "adv-title-rest": "нашего паба",
+    "adv-subtitle": "Мы — сердце Голешовице. Место, где собирается хорошая компания, честная еда и отличное пиво.",
+    "adv1-title": "Пилснер Урквелл из танка", "adv1-text": "Разливаем непастеризованный Пилснер Урквелл прямо из танка – свежий, сливочный, идеальный.",
+    "adv2-title": "Домашняя чешская кухня", "adv2-text": "Бизнес-ланч, свичкова, гуляш, шницель – основательные блюда каждый день из свежих продуктов.",
+    "adv3-title": "Открыто каждый день", "adv3-text": "Приходите в любое время – работаем семь дней в неделю с 9:30 до 1:00 ночи.",
+    "adv4-title": "Частные мероприятия", "adv4-text": "Дни рождения, корпоративы, семейные торжества – организуем всё по вашим пожеланиям.",
+    "adv5-title": "Отличное расположение", "adv5-text": "Дельницка 13, самое сердце Голешовице. Удобный доступ на транспорте, рядом метро C.",
+    "adv6-title": "Вегетарианское меню", "adv6-text": "В меню также есть блюда без мяса, паста и салаты – для каждого что-то вкусное.",
+    "serv-eyebrow": "Что мы предлагаем", "serv-title-pre": "Наши ", "serv-title-em": "Услуги",
+    "s1-name": "Бизнес-ланч", "s1-desc": "Каждый рабочий день – суп и горячее блюдо по выгодной цене. Домашний вкус.",
+    "s2-name": "Разливное пиво и напитки", "s2-desc": "Пилснер Урквелл, Радегаст, Кофола, Бирелл – а также алкоголь, ликёры и виски.",
+    "s3-name": "Тex-Mex и международная кухня", "s3-desc": "Наряду с чешской кухней предлагаем Текс-Мекс, пасту и свежие салаты.",
+    "s4-name": "Мероприятия и праздники", "s4-desc": "Аренда помещения для частных мероприятий. Дни рождения, корпоративы.",
+    "s5-name": "Десерты", "s5-desc": "Сладкая точка – домашние десерты, которые порадуют любого сладкоежку.",
+    "menu-eyebrow": "Наш ассортимент", "menu-title-pre": "Напитки ", "menu-title-em": "и Еда",
+    "menu-subtitle": "Выбирайте из широкого ассортимента – от разливного пива до домашних десертов.",
+    "tab-beer": "🍺 Пиво", "tab-food": "🍽️ Еда", "tab-spirits": "🥃 Напитки", "tab-specials": "⭐ Специалитеты",
+    "badge-tank": "Из танка", "badge-noalc": "Безалкогольное", "badge-daily": "Ежедневно", "badge-best": "Хит продаж",
+    "beer1-desc": "Непастеризованный светлый лагер прямо из танка. Золотистый цвет, нежная горечь, идеальная пена.",
+    "beer2-desc": "Полнотелый моравский лагер с выраженным хмельным ароматом. Любимая классика.",
+    "beer3-desc": "Легендарная чешская кола с травами. Для тех, кто предпочитает безалкогольное.",
+    "beer4-desc": "Безалкогольное пиво с полноценным вкусом – для водителей и всех, кто хочет вкуса пива в любое время.",
+    "food1-title": "Бизнес-ланч", "food1-desc": "Суп + основное блюдо из свежих продуктов. Каждый день по-новому.", "food1-price": "от 120 крон",
+    "food2-title": "Свичкова на сметане", "food2-desc": "Классическая чешская свичкова со взбитыми сливками, кнедликами и брусникой.",
+    "food3-desc": "Буррито, кесадилья, начос – мексиканская кухня с чешским подходом.",
+    "food4-title": "Салаты и паста", "food4-desc": "Свежие салаты и паста для более лёгкого выбора.",
+    "food5-title": "Десерты", "food5-desc": "Домашние десерты – блинчики, шоколадная выпечка и сезонные сладости.",
+    "food6-title": "Блюда без мяса", "food6-desc": "Вегетарианские альтернативы – вкусно, сытно, для каждого.",
+    "sp1-title": "Виски", "sp1-desc": "Подборка шотландских single malt, ирландских бленд и американских бурбонов.",
+    "sp2-title": "Спиртные напитки", "sp2-desc": "Водка, джин, ром, текила – стандартные и премиальные марки на любой вкус.",
+    "sp3-title": "Ликёры", "sp3-desc": "Сладкие и горькие ликёры, бехеровка, сливовица и другие чешские специалитеты.",
+    "sp4-title": "Безалкогольные напитки", "sp4-desc": "Соки, минеральная вода, лимонады, кофе и чай.",
+    "spec1-title": "Пиво из танка – Спецпредложение", "spec1-desc": "Пилснер Урквелл прямо из охлаждённого танка – непревзойдённая свежесть.",
+    "spec2-title": "Вечерние посиделки", "spec2-desc": "Каждые выходные – живая атмосфера, спортивные трансляции и спецпредложения.",
+    "spec3-title": "День рождения в пабе", "spec3-desc": "Забронируйте весь паб для себя. Специальное меню, декор и личное обслуживание.",
+    "info-eyebrow": "Практическая информация", "info-title-pre": "Всё, что вам ", "info-title-em": "нужно знать",
+    "info-hours-title": "Часы работы", "info-hours": "<strong>Пн – Вс</strong><br>9:30 – 01:00<br><br><strong>Кухня</strong><br>до 22:00",
+    "info-addr-title": "Адрес", "info-addr": "<strong>Дельницка 541/13</strong><br>170 00 Прага 7<br>Голешовице<br><br>Метро C: Nádraží Holešovice",
+    "info-contact-title": "Контакт и бронирование", "info-contact": "Бронирование столиков<br>через Facebook или<br>лично на месте.<br><br><strong>Holešovický Pub</strong><br>Прага, Голешовице",
+    "map-eyebrow": "Найдите нас", "map-title-pre": "Мы ", "map-title-em": "здесь",
+    "footer-sub": "Прага 7 · Голешовице · Дельницка 13",
+    "footer-copy": "© 2025 Holešovický Pub. Все права защищены.",
+    "loading": "Загрузка..."
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  const t = translations[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    if (btn.textContent.trim().toLowerCase() === lang) btn.classList.add('active');
+  });
+}
+
+// ===== LOADER =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+  }, 2200);
+});
+
+// ===== BUBBLES =====
+function createBubbles() {
+  const container = document.getElementById('bubbles');
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    b.style.left = Math.random() * 100 + '%';
+    b.style.width = b.style.height = (Math.random() * 5 + 2) + 'px';
+    b.style.animationDuration = (Math.random() * 8 + 5) + 's';
+    b.style.animationDelay = (Math.random() * 8) + 's';
+    b.style.opacity = Math.random() * 0.6 + 0.2;
+    container.appendChild(b);
+  }
+}
+createBubbles();
+
+// ===== NAV SCROLL =====
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  if (window.scrollY > 60) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+
+  // Scroll progress
+  const total = document.body.scrollHeight - window.innerHeight;
+  const progress = (window.scrollY / total) * 100;
+  document.getElementById('scrollProgress').style.width = progress + '%';
+
+  // Reveal elements
+  document.querySelectorAll('.reveal').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.88) el.classList.add('visible');
+  });
+});
+
+// Trigger reveal on load
+setTimeout(() => {
+  document.querySelectorAll('.reveal').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.88) el.classList.add('visible');
+  });
+}, 2300);
+
+// ===== MOBILE MENU =====
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobileMenu');
+  const hamburger = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  hamburger.classList.toggle('open');
+}
+
+// ===== MENU TABS =====
+function switchTab(tabId) {
+  document.querySelectorAll('.menu-grid').forEach(g => g.classList.add('hidden'));
+  document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.remove('hidden');
+  event.target.classList.add('active');
+
+  // Re-trigger reveal for new cards
+  setTimeout(() => {
+    document.querySelectorAll('#tab-' + tabId + ' .reveal').forEach(el => {
+      el.classList.add('visible');
+    });
+  }, 50);
+}
+</script>
+</body>
+</html>
